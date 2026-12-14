@@ -14,8 +14,8 @@ validated against MATLAB's own function for the same job.
 | `sl_fft.m` | Recursive radix-2 Cooley–Tukey FFT, falls back to `sl_dft` for non-power-of-2 lengths | `fft` |
 | `sl_linconv.m` | Direct-sum linear convolution | `conv` |
 | `sl_circconv.m` | N-point circular convolution | `cconv` |
-| `sl_xcorr.m` | Unnormalized cross-correlation via convolution with a reversed sequence | `xcorr` |
-| `sl_firdesign.m` | Windowed-sinc FIR design (low/high/bandpass/stop) | `fir1` |
+| `sl_xcorr.m` | Unnormalized cross-correlation via convolution with a reversed sequence (same lag convention as `xcorr`) | `xcorr` |
+| `sl_firdesign.m` | Windowed-sinc FIR design (low/high/bandpass/stop), with fir1's passband-gain scaling | `fir1` |
 | `sl_iirfilter.m` | Direct-form-I difference-equation filtering | `filter` |
 | `tests/SignalLabTests.m` | **Automated unit tests** (`matlab.unittest.TestCase`): one `verify*` assertion per behaviour, pass/fail, runnable by any CI | — |
 | `run_tests.m` | Convenience script: runs the suite and prints a pass/fail table | — |
@@ -43,7 +43,8 @@ not a printed number someone has to read and judge:
    `sl_circconv([1 2 3 1],[1 2 2 1],4)` must equal `[11 9 10 12]`).
 2. **Edge cases** — empty inputs, scalar/length-1 inputs, non-power-of-2
    FFT lengths, mismatched-length convolution/correlation pairs, and a
-   circular-convolution length `N` smaller than either input — each as
+   circular-convolution length `N` smaller than either input (wrapped
+   modulo N, as `cconv` does) — each as
    its own named test method, so a failure points at exactly what broke.
 3. **Numerical behaviour** — the DFT/FFT tests span sizes 1 to 1000
    (1000 is deliberately *not* a power of 2), so the radix-2/DFT
@@ -61,10 +62,12 @@ ____________________________________________  ______  ______  __________
 SignalLabTests/testDftMatchesBuiltinFft          true   false      false
 SignalLabTests/testFftMatchesBuiltinForPo...     true   false      false
 ...
-19/19 tests passed.
+20/20 tests passed.
 ```
 
-Known, documented limitation: `sl_xcorr` returns the same correlation
-values as `xcorr` but in reverse lag order (a direct consequence of
-computing it as `conv(x, fliplr(h))`); the test suite checks this
-explicitly with `fliplr` rather than asserting direct equality.
+Notes:
+- `sl_firdesign` applies the same passband-gain normalisation as `fir1`'s
+  default, so coefficients match to floating-point precision.
+- For unequal-length inputs, `xcorr` zero-pads the shorter sequence, so
+  its output is longer than `sl_xcorr`'s; the overlapping lags match.
+- Random test signals use a fixed seed (`rng(42)`), so runs are repeatable.

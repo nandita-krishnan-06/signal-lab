@@ -12,6 +12,12 @@ classdef SignalLabTests < matlab.unittest.TestCase
         Tol = 1e-9   % numerical tolerance for floating-point comparisons
     end
 
+    methods (TestMethodSetup)
+        function seedRandom(~)
+            rng(42);   % fixed seed: every run uses the same random signals
+        end
+    end
+
     %% ---------------- DFT / FFT ----------------
     methods (Test)
         function testDftMatchesBuiltinFft(testCase)
@@ -93,7 +99,7 @@ classdef SignalLabTests < matlab.unittest.TestCase
         end
 
         function testCircConvTruncationEdgeCase(testCase)
-            % N smaller than either input length
+            % N smaller than either input length: inputs wrap modulo N
             x = [1 2 3 1]; h = [1 2 2 1];
             testCase.verifyLessThan(max(abs(cconv(x,h,3) - sl_circconv(x,h,3))), testCase.Tol);
         end
@@ -101,14 +107,14 @@ classdef SignalLabTests < matlab.unittest.TestCase
 
     %% ---------------- Cross-correlation ----------------
     methods (Test)
-        function testXcorrMatchesBuiltinUpToLagReversal(testCase)
-            % sl_xcorr is built as conv(x,fliplr(h)), which yields the
-            % same values as xcorr(x,h) in reverse lag order -- this is
-            % documented behaviour, tested explicitly rather than assumed.
+        function testXcorrMatchesBuiltin(testCase)
+            % sl_xcorr = conv(x, fliplr(h)) gives r(m) = sum x(n+m) h(n),
+            % the same convention and lag order as xcorr(x,h).
             x = [1 2 3 1 0]; h = [1 2 2 1 2];
-            rref = xcorr(x,h);
-            rmy  = sl_xcorr(x,h);
-            testCase.verifyLessThan(max(abs(rref - fliplr(rmy))), testCase.Tol);
+            [rmy, lags] = sl_xcorr(x,h);
+            [rref, lref] = xcorr(x,h);
+            testCase.verifyLessThan(max(abs(rref - rmy)), testCase.Tol);
+            testCase.verifyEqual(lags, lref);
         end
     end
 

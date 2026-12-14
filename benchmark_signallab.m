@@ -84,10 +84,9 @@ function test_xcorr()
     x = [1 2 3 1 0]; h = [1 2 2 1 2];
     rref = xcorr(x,h);
     rmy  = sl_xcorr(x,h);
-    fprintf('xcorr (builtin):           %s\n', mat2str(rref));
-    fprintf('sl_xcorr, lag-reversed:    %s\n', mat2str(fliplr(rmy)));
-    fprintf('Max diff after lag-reversal: %.2e  (0 confirms same values, reversed lag convention)\n\n', ...
-        max(abs(rref - fliplr(rmy))));
+    fprintf('xcorr (builtin): %s\n', mat2str(rref));
+    fprintf('sl_xcorr:        %s\n', mat2str(rmy));
+    fprintf('Max diff: %.2e\n\n', max(abs(rref - rmy)));
 end
 
 %% ---------------- FIR filter design ----------------

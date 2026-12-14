@@ -1,7 +1,9 @@
 function y = sl_circconv(x,h,N)
 %SL_CIRCCONV  N-point circular convolution, matching MATLAB's cconv(x,h,N).
 %   y = SL_CIRCCONV(x,h)    uses N = max(length(x),length(h))
-%   y = SL_CIRCCONV(x,h,N)  zero-pads/truncates both inputs to length N
+%   y = SL_CIRCCONV(x,h,N)  zero-pads inputs shorter than N; inputs longer
+%                           than N are wrapped (time-aliased) modulo N,
+%                           which is what cconv does for small N.
     x = x(:).'; h = h(:).';
     if nargin < 3
         N = max(length(x),length(h));
@@ -19,11 +21,11 @@ function y = sl_circconv(x,h,N)
     end
 end
 
-function v = padtrunc(v,N)
-    L = length(v);
-    if L < N
-        v = [v, zeros(1,N-L)];
-    else
-        v = v(1:N);
+function w = padtrunc(v,N)
+    % Zero-pad to N, or wrap modulo N: sample k lands in bin mod(k,N).
+    w = zeros(1,N);
+    for k = 1:length(v)
+        idx = mod(k-1,N) + 1;
+        w(idx) = w(idx) + v(k);
     end
 end

@@ -55,10 +55,10 @@ function signallab_app()
             case 'Cross-Correlation'
                 tic; rref = xcorr(x,h); t1 = toc;
                 tic; rmy  = sl_xcorr(x,h); t2 = toc;
-                err = max(abs(rref - fliplr(rmy)));
+                err = max(abs(rref - [zeros(1,numel(rref)-numel(rmy)) rmy]));
                 plot(ax, rref, 'b-', 'LineWidth',1.5); hold(ax,'on');
-                plot(ax, fliplr(rmy), 'r--'); hold(ax,'off');
-                legend(ax,{'xcorr (builtin)','sl\_xcorr (lag-reversed)'});
+                plot(ax, [zeros(1,numel(rref)-numel(rmy)) rmy], 'r--'); hold(ax,'off');
+                legend(ax,{'xcorr (builtin)','sl\_xcorr'});
                 title(ax,'Cross-Correlation');
         end
         xlabel(ax,'Sample / Lag index'); ylabel(ax,'Amplitude'); grid(ax,'on');

@@ -1,5 +1,6 @@
 function b = sl_firdesign(N,wc,type,window)
-%SL_FIRDESIGN  Windowed-sinc FIR filter design, matching MATLAB's fir1.
+%SL_FIRDESIGN  Windowed-sinc FIR filter design, matching MATLAB's fir1
+%   (including fir1's default passband-gain normalisation).
 %   b = SL_FIRDESIGN(N,wc,type,window)
 %     N      : filter order (length = N+1), N must be even for 'high'/'stop'
 %     wc     : normalized cutoff (0,1), or [wc1 wc2] for bandpass/stop
@@ -27,6 +28,16 @@ function b = sl_firdesign(N,wc,type,window)
             error('sl_firdesign:badtype','Unknown filter type "%s"',type);
     end
     b = hd .* window;
+
+    % Scale exactly like fir1's default ('scale'): unit gain at the centre
+    % of the first passband (DC for low/stop, Nyquist for high, the band
+    % centre for bandpass).
+    switch type
+        case {'low','stop'}, f0 = 0;
+        case 'high',         f0 = 1;
+        case 'bandpass',     f0 = (wc(1)+wc(2))/2;
+    end
+    b = b / abs(sum(b .* exp(-1j*pi*f0*n)));
 end
 
 function y = sincfn(t)
